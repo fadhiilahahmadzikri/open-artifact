@@ -2,6 +2,7 @@ import type { HostRuntimeMeta } from "../../../runtime/types";
 import { RUNTIME_MOUNT_ROOT_ID } from "../../../shared/constants/artifact";
 import { APP_DISPLAY_NAME } from "../../../shared/constants/cli";
 import { PREVIEW_ROUTES } from "../../../shared/constants/http";
+import { BRAND_LOGO_DATA_URI } from "../../../shared/constants/logo";
 import { UI_MESSAGES } from "../../../shared/constants/messages";
 
 function escapeHtml(text: string): string {
@@ -26,6 +27,7 @@ export function buildArtifactHtmlPage(meta: HostRuntimeMeta, hasAppCss: boolean)
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
     `  <title>${escapeHtml(meta.fileName)} - ${APP_DISPLAY_NAME}</title>`,
+    `  <link rel="icon" type="image/png" href="${BRAND_LOGO_DATA_URI}">`,
     `  <link rel="stylesheet" href="${PREVIEW_ROUTES.COMPAT_CSS}">`,
     cssLink ? `  ${cssLink}` : "",
     `  <script src="${PREVIEW_ROUTES.TAILWIND_JS}"></script>`,
@@ -49,6 +51,7 @@ export function buildArtifactErrorHtmlPage(meta: HostRuntimeMeta): string {
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
     `  <title>${escapeHtml(UI_MESSAGES.BUILD_ERROR_TITLE)} - ${escapeHtml(meta.fileName)}</title>`,
+    `  <link rel="icon" type="image/png" href="${BRAND_LOGO_DATA_URI}">`,
     "</head>",
     "<body>",
     `  <div id="${RUNTIME_MOUNT_ROOT_ID}"></div>`,

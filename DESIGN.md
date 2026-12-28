@@ -6,7 +6,8 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 OpenArtifact is a calm, system-adaptive Windows utility for inspecting and previewing single-file React artifacts. Its chrome must recede behind the rendered artifact during normal viewing while becoming unmistakable, scannable, and trustworthy when asking for package install consent or explaining a build or runtime failure.
 
 ## Brand & Assets
-- Wordmark: plain text `OpenArtifact` in the UI sans family (no decorative icon or invented logo).
+- Logo: `assets/logo.png` (document outline, React atom, and cursor mark supplied by product owner) plus `assets/open-artifact.ico` for Windows binaries, file associations, and installer. Rendered at 20px inside a 24x24 `#1B1D22` rounded badge so white strokes stay legible in both Light and Dark mode.
+- Wordmark: plain text `OpenArtifact` paired with the logo badge.
 - Identity motif: a 2px top cobalt accent rule on control cards (`consent`, `--from-shell` error view) and a single compact document strip on artifact previews.
 
 ## Color System (Verified WCAG AA)

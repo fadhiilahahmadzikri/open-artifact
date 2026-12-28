@@ -22,6 +22,7 @@ ChangesAssociations=yes
 ChangesEnvironment=yes
 OutputDir=..\dist\installer
 OutputBaseFilename={#AppName}-Setup-{#AppVersion}
+SetupIconFile=..\assets\open-artifact.ico
 UninstallDisplayIcon={app}\open-artifact.exe
 Compression=lzma2
 SolidCompression=yes

@@ -1,5 +1,6 @@
 import { APP_DISPLAY_NAME } from "../shared/constants/cli";
 import { SSE_EVENTS } from "../shared/constants/http";
+import { BRAND_LOGO_DATA_URI } from "../shared/constants/logo";
 import { UI_MESSAGES } from "../shared/constants/messages";
 import { THEME_STORAGE_KEY } from "../shared/constants/security";
 import { renderErrorOverlay } from "./error-overlay";
@@ -56,6 +57,16 @@ export function createHostChrome(meta: HostRuntimeMeta): HostChromeController {
   const identity = document.createElement("div");
   identity.className = "oa-identity";
 
+  const logoBadge = document.createElement("span");
+  logoBadge.className = "oa-logo-badge";
+  const logoImg = document.createElement("img");
+  logoImg.className = "oa-logo";
+  logoImg.src = BRAND_LOGO_DATA_URI;
+  logoImg.width = 20;
+  logoImg.height = 20;
+  logoImg.alt = "";
+  logoBadge.append(logoImg);
+
   const wordmark = document.createElement("span");
   wordmark.className = "oa-wordmark";
   wordmark.textContent = APP_DISPLAY_NAME;
@@ -77,7 +88,7 @@ export function createHostChrome(meta: HostRuntimeMeta): HostChromeController {
     noticeBadge.hidden = true;
   }
 
-  identity.append(wordmark, tag, fileLabel, noticeBadge);
+  identity.append(logoBadge, wordmark, tag, fileLabel, noticeBadge);
 
   const actions = document.createElement("div");
   actions.className = "oa-actions";

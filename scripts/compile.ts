@@ -55,6 +55,7 @@ const result = await Bun.build({
         publisher: "OpenArtifact contributors",
         version,
         description: "Open React artifacts in your browser",
+        icon: "assets/open-artifact.ico",
       },
     }),
   },

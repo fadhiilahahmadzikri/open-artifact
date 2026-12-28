@@ -43,6 +43,24 @@ ${DESIGN_TOKENS_CSS}
   letter-spacing: -0.01em;
 }
 
+.oa-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: #1B1D22;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.oa-logo {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
 .oa-tag {
   display: inline-flex;
   align-items: center;

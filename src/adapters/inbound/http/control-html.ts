@@ -2,6 +2,7 @@ import type { PackageCandidate } from "../../../domain/dependency/dependency";
 import type { ArtifactPermissions } from "../../../domain/policy/artifact-permissions";
 import { APP_DISPLAY_NAME } from "../../../shared/constants/cli";
 import { CONTROL_ROUTES } from "../../../shared/constants/http";
+import { BRAND_LOGO_DATA_URI } from "../../../shared/constants/logo";
 import { UI_MESSAGES } from "../../../shared/constants/messages";
 
 function escapeHtml(text: string): string {
@@ -21,12 +22,13 @@ function buildControlShell(title: string, bodyHtml: string): string {
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
     `  <title>${escapeHtml(title)} - ${APP_DISPLAY_NAME}</title>`,
+    `  <link rel="icon" type="image/png" href="${BRAND_LOGO_DATA_URI}">`,
     `  <link rel="stylesheet" href="${CONTROL_ROUTES.CONTROL_CSS}">`,
     "</head>",
     "<body>",
     '  <header class="oa-shell-header">',
     '    <div class="oa-shell-header-inner">',
-    `      <span class="oa-brand">${APP_DISPLAY_NAME}</span>`,
+    `      <span class="oa-brand"><span class="oa-logo-badge"><img class="oa-logo" src="${BRAND_LOGO_DATA_URI}" width="20" height="20" alt=""></span>${APP_DISPLAY_NAME}</span>`,
     `      <button type="button" class="oa-btn" data-theme-toggle>${escapeHtml(UI_MESSAGES.THEME_TOGGLE_LABEL)}: System</button>`,
     "    </div>",
     "  </header>",
