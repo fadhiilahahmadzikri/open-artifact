@@ -11,6 +11,7 @@ import { FsBuildCache, FsPackMetadataReader } from "./adapters/outbound/fs-build
 import { FsFileWatcher } from "./adapters/outbound/fs-watcher";
 import { SelfContainedHtmlExporter } from "./adapters/outbound/html-exporter";
 import { JsonConsentStore } from "./adapters/outbound/json-consent-store";
+import { JsonSettingsStore } from "./adapters/outbound/json-settings-store";
 import { FileLogger } from "./adapters/outbound/logger";
 import { BunPackageStore } from "./adapters/outbound/package-store/bun-package-store";
 import { ServerConsentGate } from "./adapters/outbound/server-consent-gate";
@@ -43,6 +44,7 @@ async function main(): Promise<void> {
   const packReader = new FsPackMetadataReader(config, hasher);
   const packageStore = new BunPackageStore(config, new Set(CORE_PACK_PACKAGES));
   const consentStore = new JsonConsentStore(config);
+  const settingsStore = new JsonSettingsStore(config);
   const browserLauncher = new WindowsBrowserLauncher();
   const fileWatcher = new FsFileWatcher();
   const exporter = new SelfContainedHtmlExporter(config);
@@ -67,6 +69,7 @@ async function main(): Promise<void> {
   previewServer = new PreviewServer({
     config,
     consentStore,
+    settingsStore,
     controlToken,
     errorRuntimeJs,
     waitOnConsentSettlement: true,

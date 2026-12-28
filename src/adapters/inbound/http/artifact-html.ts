@@ -22,12 +22,11 @@ export function buildArtifactHtmlPage(meta: HostRuntimeMeta, hasAppCss: boolean)
   const cssLink = hasAppCss ? `<link rel="stylesheet" href="${PREVIEW_ROUTES.APP_CSS}">` : "";
   return [
     "<!doctype html>",
-    '<html lang="en" data-theme="system">',
+    '<html lang="en">',
     "<head>",
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
     `  <title>${escapeHtml(meta.fileName)} - ${APP_DISPLAY_NAME}</title>`,
-    `  <link rel="icon" type="image/png" href="${BRAND_LOGO_DATA_URI}">`,
     `  <link rel="stylesheet" href="${PREVIEW_ROUTES.COMPAT_CSS}">`,
     cssLink ? `  ${cssLink}` : "",
     `  <script src="${PREVIEW_ROUTES.TAILWIND_JS}"></script>`,
@@ -46,12 +45,12 @@ export function buildArtifactHtmlPage(meta: HostRuntimeMeta, hasAppCss: boolean)
 export function buildArtifactErrorHtmlPage(meta: HostRuntimeMeta): string {
   return [
     "<!doctype html>",
-    '<html lang="en" data-theme="system">',
+    `<html lang="en" data-theme="${escapeHtml(meta.theme)}">`,
     "<head>",
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
     `  <title>${escapeHtml(UI_MESSAGES.BUILD_ERROR_TITLE)} - ${escapeHtml(meta.fileName)}</title>`,
-    `  <link rel="icon" type="image/png" href="${BRAND_LOGO_DATA_URI}">`,
+    `  <link rel="icon" type="image/png" data-oa-fallback="true" href="${BRAND_LOGO_DATA_URI}">`,
     "</head>",
     "<body>",
     `  <div id="${RUNTIME_MOUNT_ROOT_ID}"></div>`,

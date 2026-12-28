@@ -1,3 +1,4 @@
+import type { ThemeMode } from "../../../application/ports/ports";
 import type { PackageCandidate } from "../../../domain/dependency/dependency";
 import type { ArtifactPermissions } from "../../../domain/policy/artifact-permissions";
 import { APP_DISPLAY_NAME } from "../../../shared/constants/cli";
@@ -14,10 +15,10 @@ function escapeHtml(text: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function buildControlShell(title: string, bodyHtml: string): string {
+function buildControlShell(title: string, bodyHtml: string, theme: ThemeMode): string {
   return [
     "<!doctype html>",
-    '<html lang="en" data-theme="system">',
+    `<html lang="en" data-theme="${escapeHtml(theme)}">`,
     "<head>",
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -28,8 +29,7 @@ function buildControlShell(title: string, bodyHtml: string): string {
     "<body>",
     '  <header class="oa-shell-header">',
     '    <div class="oa-shell-header-inner">',
-    `      <span class="oa-brand"><span class="oa-logo-badge"><img class="oa-logo" src="${BRAND_LOGO_DATA_URI}" width="20" height="20" alt=""></span>${APP_DISPLAY_NAME}</span>`,
-    `      <button type="button" class="oa-btn" data-theme-toggle>${escapeHtml(UI_MESSAGES.THEME_TOGGLE_LABEL)}: System</button>`,
+    `      <span class="oa-brand"><span class="oa-logo-badge"><img class="oa-logo" src="${BRAND_LOGO_DATA_URI}" width="22" height="22" alt=""></span>${APP_DISPLAY_NAME}</span>`,
     "    </div>",
     "  </header>",
     `  <main class="oa-main">${bodyHtml}</main>`,
@@ -45,6 +45,7 @@ export function buildConsentPage(input: {
   readonly csrfToken: string;
   readonly fileName: string;
   readonly candidates: readonly PackageCandidate[];
+  readonly theme: ThemeMode;
 }): string {
   if (input.candidates.length === 0) {
     return buildControlShell(
@@ -53,6 +54,7 @@ export function buildConsentPage(input: {
         <h1>${escapeHtml(UI_MESSAGES.CONSENT_PAGE_TITLE)}</h1>
         <p class="oa-lead">${escapeHtml(UI_MESSAGES.CONSENT_EMPTY_STATE)}</p>
       </section>`,
+      input.theme,
     );
   }
 
@@ -88,7 +90,7 @@ export function buildConsentPage(input: {
     </div>
   </section>`;
 
-  return buildControlShell(UI_MESSAGES.CONSENT_PAGE_TITLE, body);
+  return buildControlShell(UI_MESSAGES.CONSENT_PAGE_TITLE, body, input.theme);
 }
 
 export function buildPermissionsPage(input: {
@@ -96,30 +98,54 @@ export function buildPermissionsPage(input: {
   readonly fileName: string;
   readonly csrfToken: string;
   readonly permissions: ArtifactPermissions;
+  readonly theme: ThemeMode;
   readonly artifactUrl: string;
 }): string {
+  const modes: readonly { readonly value: ThemeMode; readonly label: string }[] = [
+    { value: "system", label: "System" },
+    { value: "light", label: "Light" },
+    { value: "dark", label: "Dark" },
+  ];
+  const themeRadios = modes
+    .map(
+      (mode) => `<label class="oa-segment" for="theme-${mode.value}">
+        <input id="theme-${mode.value}" type="radio" name="theme" value="${mode.value}" ${input.theme === mode.value ? "checked" : ""}>
+        <span>${mode.label}</span>
+      </label>`,
+    )
+    .join("");
+
   const body = `<section class="oa-card">
     <div>
       <h1>${escapeHtml(UI_MESSAGES.PERMISSIONS_PAGE_TITLE)}</h1>
-      <p class="oa-lead">Relaxations apply only to <code class="oa-mono">${escapeHtml(input.fileName)}</code>.</p>
+      <p class="oa-lead">Applies to <code class="oa-mono">${escapeHtml(input.fileName)}</code>.</p>
     </div>
-    <form class="oa-pkg-list" data-permissions-form>
+    <form class="oa-section" data-permissions-form>
       <input type="hidden" name="artifactId" value="${escapeHtml(input.artifactId)}">
       <input type="hidden" name="token" value="${escapeHtml(input.csrfToken)}">
-      <label class="oa-field" for="perm-network">
-        <input id="perm-network" type="checkbox" name="allowNetwork" ${input.permissions.allowNetwork ? "checked" : ""}>
-        <span>
-          <strong>${escapeHtml(UI_MESSAGES.ALLOW_NETWORK_LABEL)}</strong>
-          <span class="oa-field-desc">Allows fetch, XHR, and external media/font requests from this artifact.</span>
-        </span>
-      </label>
-      <label class="oa-field" for="perm-eval">
-        <input id="perm-eval" type="checkbox" name="allowEval" ${input.permissions.allowEval ? "checked" : ""}>
-        <span>
-          <strong>${escapeHtml(UI_MESSAGES.ALLOW_EVAL_LABEL)}</strong>
-          <span class="oa-field-desc">Adds 'unsafe-eval' to this artifact's script policy for dynamic code generation.</span>
-        </span>
-      </label>
+      <div class="oa-section">
+        <h2 class="oa-section-title">${escapeHtml(UI_MESSAGES.THEME_TOGGLE_LABEL)}</h2>
+        <div class="oa-segment-group" role="radiogroup" aria-label="${escapeHtml(UI_MESSAGES.THEME_TOGGLE_LABEL)}">
+          ${themeRadios}
+        </div>
+      </div>
+      <div class="oa-section">
+        <h2 class="oa-section-title">Runtime permissions</h2>
+        <label class="oa-field" for="perm-network">
+          <input id="perm-network" type="checkbox" name="allowNetwork" ${input.permissions.allowNetwork ? "checked" : ""}>
+          <span>
+            <strong>${escapeHtml(UI_MESSAGES.ALLOW_NETWORK_LABEL)}</strong>
+            <span class="oa-field-desc">Allows fetch, XHR, and external media/font requests from this artifact.</span>
+          </span>
+        </label>
+        <label class="oa-field" for="perm-eval">
+          <input id="perm-eval" type="checkbox" name="allowEval" ${input.permissions.allowEval ? "checked" : ""}>
+          <span>
+            <strong>${escapeHtml(UI_MESSAGES.ALLOW_EVAL_LABEL)}</strong>
+            <span class="oa-field-desc">Adds 'unsafe-eval' to this artifact's script policy for dynamic code generation.</span>
+          </span>
+        </label>
+      </div>
       <div class="oa-status-box" data-permissions-status aria-live="polite" hidden></div>
       <div class="oa-actions">
         <button type="submit" class="oa-btn oa-btn-primary">${escapeHtml(UI_MESSAGES.PERMISSIONS_SAVE_BUTTON)}</button>
@@ -128,13 +154,14 @@ export function buildPermissionsPage(input: {
     </form>
   </section>`;
 
-  return buildControlShell(UI_MESSAGES.PERMISSIONS_PAGE_TITLE, body);
+  return buildControlShell(UI_MESSAGES.PERMISSIONS_PAGE_TITLE, body, input.theme);
 }
 
 export function buildShellErrorPage(input: {
   readonly title: string;
   readonly message: string;
   readonly details: readonly string[];
+  readonly theme: ThemeMode;
 }): string {
   const detailsText = [input.message, ...input.details].join("\n");
   const copyPayload = `${UI_MESSAGES.COPY_FOR_AI_PROMPT_HEADER}\n\nError:\n${detailsText}`;
@@ -151,5 +178,5 @@ export function buildShellErrorPage(input: {
     </div>
   </section>`;
 
-  return buildControlShell(input.title, body);
+  return buildControlShell(input.title, body, input.theme);
 }

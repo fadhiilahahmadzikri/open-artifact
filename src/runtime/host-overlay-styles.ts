@@ -1,24 +1,4 @@
 export const HOST_OVERLAY_CSS = `
-.oa-popover {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  width: min(300px, calc(100vw - 24px));
-  padding: 12px;
-  border-radius: var(--oa-radius-lg);
-  border: 1px solid var(--oa-border-control);
-  background: var(--oa-surface);
-  color: var(--oa-text);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.oa-popover[hidden] {
-  display: none;
-}
-
 .oa-popover-note {
   margin: 0;
   font-size: 12px;
@@ -28,7 +8,7 @@ export const HOST_OVERLAY_CSS = `
 .oa-overlay-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(19, 20, 23, 0.55);
+  background: rgba(19, 19, 20, 0.56);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -37,17 +17,16 @@ export const HOST_OVERLAY_CSS = `
 }
 
 .oa-overlay-card {
-  width: min(740px, 100%);
+  width: min(720px, 100%);
+  border: none;
   border-radius: var(--oa-radius-lg);
-  border: 1px solid var(--oa-border-control);
-  border-top: 3px solid var(--oa-danger-solid);
   background: var(--oa-surface);
   color: var(--oa-text);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24);
-  padding: 20px;
+  box-shadow: var(--oa-elevation-lg);
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .oa-overlay-head {
@@ -59,7 +38,7 @@ export const HOST_OVERLAY_CSS = `
 
 .oa-overlay-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--oa-danger);
 }
@@ -72,10 +51,10 @@ export const HOST_OVERLAY_CSS = `
 
 .oa-code-frame {
   margin: 0;
-  padding: 12px;
+  padding: 14px;
+  border: none;
   border-radius: var(--oa-radius-md);
-  border: 1px solid var(--oa-divider);
-  background: var(--oa-surface-subtle);
+  background: var(--oa-surface-low);
   color: var(--oa-text);
   font-family: var(--oa-font-mono);
   font-size: 12.5px;
@@ -97,7 +76,7 @@ export const HOST_OVERLAY_CSS = `
   font-weight: 600;
   color: var(--oa-ok);
   background: var(--oa-ok-bg);
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: var(--oa-radius-sm);
 }
 
@@ -106,12 +85,13 @@ export const HOST_OVERLAY_CSS = `
 }
 
 @media (max-width: 640px) {
+  .oa-fab {
+    width: 44px;
+    height: 44px;
+  }
   .oa-btn {
     min-height: 44px;
-    padding: 8px 12px;
-  }
-  .oa-filename {
-    max-width: 180px;
+    padding: 8px 16px;
   }
 }
 `;

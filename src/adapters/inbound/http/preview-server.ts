@@ -5,6 +5,8 @@ import type {
   ConsentPromptHost,
   ConsentStore,
   PreviewHost,
+  SettingsStore,
+  ThemeMode,
 } from "../../../application/ports/ports";
 import type { Artifact, ArtifactId } from "../../../domain/artifact/artifact";
 import type { PackageCandidate } from "../../../domain/dependency/dependency";
@@ -27,6 +29,7 @@ import { PreviewStore } from "./preview-store";
 export interface PreviewServerOptions {
   readonly config: AppConfig;
   readonly consentStore: ConsentStore;
+  readonly settingsStore?: SettingsStore;
   readonly controlToken: string;
   readonly errorRuntimeJs: string;
   readonly waitOnConsentSettlement?: boolean;
@@ -49,9 +52,17 @@ export class PreviewServer implements PreviewHost, ConsentPromptHost {
 
   constructor(options: PreviewServerOptions) {
     this.options = options;
+    let fallbackTheme: ThemeMode = "system";
+    const settingsStore: SettingsStore = options.settingsStore ?? {
+      getTheme: async () => fallbackTheme,
+      setTheme: async (next) => {
+        fallbackTheme = next;
+      },
+    };
     this.artifactRoutes = new ArtifactRouteHandler({
       config: options.config,
       consentStore: options.consentStore,
+      settingsStore,
       store: this.store,
       errorRuntimeJs: options.errorRuntimeJs,
       onClientActivity: () => this.resetIdleTimer(),
@@ -59,6 +70,7 @@ export class PreviewServer implements PreviewHost, ConsentPromptHost {
     this.controlRoutes = new ControlRouteHandler({
       store: this.store,
       consentStore: options.consentStore,
+      settingsStore,
       controlToken: options.controlToken,
       hasSettlementWaiter: Boolean(options.waitOnConsentSettlement),
       onPermissionsUpdated: options.onPermissionsUpdated,

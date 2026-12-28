@@ -1,6 +1,5 @@
 import { CONTROL_ROUTES } from "../../../shared/constants/http";
 import { UI_MESSAGES } from "../../../shared/constants/messages";
-import { THEME_STORAGE_KEY } from "../../../shared/constants/security";
 import { CONTROL_COMPONENTS_CSS } from "./control-css-components";
 import { CONTROL_LAYOUT_CSS } from "./control-css-layout";
 
@@ -8,41 +7,7 @@ export const CONTROL_PAGE_CSS = `${CONTROL_LAYOUT_CSS}\n${CONTROL_COMPONENTS_CSS
 
 export const CONTROL_PAGE_JS = `
 (() => {
-  const THEME_KEY = ${JSON.stringify(THEME_STORAGE_KEY)};
-  const THEME_LABEL = ${JSON.stringify(UI_MESSAGES.THEME_TOGGLE_LABEL)};
-  const CYCLE = ["system", "light", "dark"];
   const root = document.documentElement;
-  const themeBtn = document.querySelector("[data-theme-toggle]");
-
-  function readTheme() {
-    try {
-      const saved = window.localStorage.getItem(THEME_KEY);
-      if (saved === "light" || saved === "dark" || saved === "system") return saved;
-    } catch {}
-    return "system";
-  }
-
-  function applyTheme(mode) {
-    root.setAttribute("data-theme", mode);
-    if (themeBtn) {
-      themeBtn.textContent = THEME_LABEL + ": " + mode[0].toUpperCase() + mode.slice(1);
-    }
-  }
-
-  let currentTheme = readTheme();
-  applyTheme(currentTheme);
-
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      const next = CYCLE[(CYCLE.indexOf(currentTheme) + 1) % CYCLE.length] || "system";
-      currentTheme = next;
-      try {
-        window.localStorage.setItem(THEME_KEY, next);
-      } catch {}
-      applyTheme(next);
-    });
-  }
-
   const consentStatus = document.querySelector("[data-consent-status]");
   const consentButtons = Array.from(document.querySelectorAll("[data-consent-action]"));
   if (consentButtons.length > 0 && consentStatus) {
@@ -92,6 +57,13 @@ export const CONTROL_PAGE_JS = `
   const permForm = document.querySelector("[data-permissions-form]");
   const permStatus = document.querySelector("[data-permissions-status]");
   if (permForm && permStatus) {
+    const radios = Array.from(permForm.querySelectorAll('input[name="theme"]'));
+    radios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (radio.checked) root.setAttribute("data-theme", radio.value);
+      });
+    });
+
     permForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(permForm);
@@ -104,6 +76,7 @@ export const CONTROL_PAGE_JS = `
           body: JSON.stringify({
             artifactId: fd.get("artifactId"),
             token: fd.get("token"),
+            theme: fd.get("theme") || "system",
             allowNetwork: fd.get("allowNetwork") === "on",
             allowEval: fd.get("allowEval") === "on",
           }),

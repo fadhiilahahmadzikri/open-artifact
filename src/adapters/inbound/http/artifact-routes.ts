@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import type { ConsentStore } from "../../../application/ports/ports";
+import type { ConsentStore, SettingsStore } from "../../../application/ports/ports";
 import type { ArtifactId } from "../../../domain/artifact/artifact";
 import { buildArtifactCsp } from "../../../domain/policy/artifact-permissions";
 import type { AppConfig } from "../../../shared/config/app-config";
@@ -19,6 +19,7 @@ import type { PreviewStore, PublishedEntry } from "./preview-store";
 export interface ArtifactRouteDeps {
   readonly config: AppConfig;
   readonly consentStore: ConsentStore;
+  readonly settingsStore: SettingsStore;
   readonly store: PreviewStore;
   readonly errorRuntimeJs: string;
   readonly onClientActivity: () => void;
@@ -84,10 +85,12 @@ export class ArtifactRouteHandler {
 
   private async serveIndex(entry: PublishedEntry, port: number): Promise<Response> {
     const permissions = await this.deps.consentStore.getPermissions(entry.artifact.id);
+    const theme = await this.deps.settingsStore.getTheme();
     const permissionsUrl = `${URL_SCHEME_HTTP}${CONTROL_HOST_NAME}:${port}${CONTROL_ROUTES.PERMISSIONS}?id=${encodeURIComponent(entry.artifact.id)}`;
     const meta = {
       artifactId: entry.artifact.id,
       fileName: entry.artifact.fileName,
+      theme,
       allowNetwork: permissions.allowNetwork,
       allowEval: permissions.allowEval,
       isExported: false,

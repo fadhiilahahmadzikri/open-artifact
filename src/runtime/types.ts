@@ -1,6 +1,7 @@
 export interface HostRuntimeMeta {
   readonly artifactId: string;
   readonly fileName: string;
+  readonly theme: "system" | "light" | "dark";
   readonly allowNetwork: boolean;
   readonly allowEval: boolean;
   readonly isExported: boolean;

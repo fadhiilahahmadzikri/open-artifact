@@ -1,4 +1,4 @@
-import type { ConsentStore } from "../../../application/ports/ports";
+import type { ConsentStore, SettingsStore, ThemeMode } from "../../../application/ports/ports";
 import type { ArtifactId } from "../../../domain/artifact/artifact";
 import type { ConsentDecision } from "../../../domain/dependency/dependency";
 import type { ArtifactPermissions } from "../../../domain/policy/artifact-permissions";
@@ -24,6 +24,7 @@ export type { ControlApiHandlers };
 export interface ControlRouteDeps {
   readonly store: PreviewStore;
   readonly consentStore: ConsentStore;
+  readonly settingsStore: SettingsStore;
   readonly controlToken: string;
   readonly hasSettlementWaiter: boolean;
   readonly onPermissionsUpdated?: (
@@ -64,6 +65,7 @@ export class ControlRouteHandler {
         csrfToken: prompt?.csrfToken ?? "",
         fileName: prompt?.artifact.fileName ?? "unknown",
         candidates: prompt?.candidates ?? [],
+        theme: await this.deps.settingsStore.getTheme(),
       });
       return new Response(html, {
         headers: { [HTTP_HEADERS.CONTENT_TYPE]: MIME_TYPES.HTML, [HTTP_HEADERS.CSP]: controlCsp },
@@ -85,9 +87,12 @@ export class ControlRouteHandler {
         message: "Unknown error.",
         details: [],
       };
-      return new Response(buildShellErrorPage(errRecord), {
-        headers: { [HTTP_HEADERS.CONTENT_TYPE]: MIME_TYPES.HTML, [HTTP_HEADERS.CSP]: controlCsp },
-      });
+      return new Response(
+        buildShellErrorPage({ ...errRecord, theme: await this.deps.settingsStore.getTheme() }),
+        {
+          headers: { [HTTP_HEADERS.CONTENT_TYPE]: MIME_TYPES.HTML, [HTTP_HEADERS.CSP]: controlCsp },
+        },
+      );
     }
     if (url.pathname === "/favicon.ico" && req.method === "GET") {
       return new Response(null, { status: 204 });
@@ -158,12 +163,14 @@ export class ControlRouteHandler {
     if (!entry) return new Response("Artifact not found.", { status: 404 });
     const csrfToken = this.deps.store.getOrCreatePermissionToken(id);
     const permissions = await this.deps.consentStore.getPermissions(id);
+    const theme = await this.deps.settingsStore.getTheme();
     const artifactUrl = `${URL_SCHEME_HTTP}${ARTIFACT_HOST_PREFIX}${id}.${LOCALHOST_DOMAIN}:${port}/`;
     const html = buildPermissionsPage({
       artifactId: id,
       fileName: entry.artifact.fileName,
       csrfToken,
       permissions,
+      theme,
       artifactUrl,
     });
     return new Response(html, {
@@ -178,12 +185,24 @@ export class ControlRouteHandler {
     const body = (await req.json().catch(() => null)) as {
       readonly artifactId?: ArtifactId;
       readonly token?: string;
+      readonly theme?: ThemeMode;
       readonly allowNetwork?: boolean;
       readonly allowEval?: boolean;
     } | null;
     const id = body?.artifactId;
     if (!id || body.token !== this.deps.store.getPermissionToken(id)) {
       return Response.json({ ok: false, error: "Invalid permissions token." }, { status: 403 });
+    }
+    if (
+      body.theme !== undefined &&
+      body.theme !== "system" &&
+      body.theme !== "light" &&
+      body.theme !== "dark"
+    ) {
+      return Response.json({ ok: false, error: "Invalid theme mode." }, { status: 400 });
+    }
+    if (body.theme !== undefined) {
+      await this.deps.settingsStore.setTheme(body.theme);
     }
     const updated: ArtifactPermissions = {
       allowNetwork: Boolean(body.allowNetwork),

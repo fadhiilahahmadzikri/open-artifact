@@ -2,6 +2,7 @@ import { resolveEntryExport } from "../domain/artifact/entry-detection";
 import { RUNTIME_MOUNT_ROOT_ID } from "../shared/constants/artifact";
 import { UI_MESSAGES } from "../shared/constants/messages";
 import { installAiShim, LocalAiUnavailableError } from "./ai-shim";
+import { installArtifactFavicon, installFallbackFaviconOnly } from "./favicon-manager";
 import { createHostChrome, type HostChromeController } from "./host-chrome";
 import { installStorageShim } from "./storage-shim";
 import type { HostRuntimeMeta, ReactRuntime } from "./types";
@@ -14,6 +15,7 @@ function readHostMeta(): HostRuntimeMeta {
     return {
       artifactId: "default",
       fileName: "artifact.tsx",
+      theme: "system",
       allowNetwork: false,
       allowEval: false,
       isExported: false,
@@ -102,6 +104,8 @@ export function bootArtifact(moduleExports: Record<string, unknown>, react: Reac
     sawError = true;
   });
 
+  installArtifactFavicon(moduleExports, meta.allowNetwork);
+
   const rootElement = document.getElementById(RUNTIME_MOUNT_ROOT_ID);
   if (!rootElement) return;
 
@@ -142,6 +146,7 @@ export function bootArtifact(moduleExports: Record<string, unknown>, react: Reac
 
 export function bootErrorOnly(): void {
   const meta = readHostMeta();
+  installFallbackFaviconOnly();
   const chrome = createHostChrome(meta);
   chrome.showError({
     title: UI_MESSAGES.BUILD_ERROR_TITLE,

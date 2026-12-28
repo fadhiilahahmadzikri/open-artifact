@@ -40,8 +40,24 @@ Source: "..\dist\packs\claude\*"; DestDir: "{localappdata}\{#AppName}\packs\clau
 [Registry]
 ; The file type and the "Open with" entry. Windows lets only the user pick the default app.
 Root: HKCU; Subkey: "Software\Classes\{#ProgId}"; ValueType: string; ValueData: "React artifact"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\{#ProgId}\DefaultIcon"; ValueType: string; ValueData: "{app}\open-artifact.exe,0"
+Root: HKCU; Subkey: "Software\Classes\{#ProgId}"; ValueType: string; ValueName: "FriendlyTypeName"; ValueData: "React artifact"
+Root: HKCU; Subkey: "Software\Classes\{#ProgId}\DefaultIcon"; ValueType: string; ValueData: "{#Launcher},0"
+Root: HKCU; Subkey: "Software\Classes\{#ProgId}\Application"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{#AppName}"
+Root: HKCU; Subkey: "Software\Classes\{#ProgId}\Application"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Open single-file React artifacts in your browser"
+Root: HKCU; Subkey: "Software\Classes\{#ProgId}\Application"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{#Launcher},0"
+Root: HKCU; Subkey: "Software\Classes\{#ProgId}\Application"; ValueType: string; ValueName: "ApplicationCompany"; ValueData: "OpenArtifact contributors"
+Root: HKCU; Subkey: "Software\Classes\{#ProgId}\shell\open"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{#AppName}"
+Root: HKCU; Subkey: "Software\Classes\{#ProgId}\shell\open"; ValueType: string; ValueName: "Icon"; ValueData: "{#Launcher},0"
 Root: HKCU; Subkey: "Software\Classes\{#ProgId}\shell\open\command"; ValueType: string; ValueData: """{#Launcher}"" ""%1"""
+
+Root: HKCU; Subkey: "Software\Classes\Applications\open-artifactw.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{#AppName}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\open-artifactw.exe\DefaultIcon"; ValueType: string; ValueData: "{#Launcher},0"
+Root: HKCU; Subkey: "Software\Classes\Applications\open-artifactw.exe\SupportedTypes"; ValueType: string; ValueName: ".jsx"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\Applications\open-artifactw.exe\SupportedTypes"; ValueType: string; ValueName: ".tsx"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\Applications\open-artifactw.exe\shell\open"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{#AppName}"
+Root: HKCU; Subkey: "Software\Classes\Applications\open-artifactw.exe\shell\open"; ValueType: string; ValueName: "Icon"; ValueData: "{#Launcher},0"
+Root: HKCU; Subkey: "Software\Classes\Applications\open-artifactw.exe\shell\open\command"; ValueType: string; ValueData: """{#Launcher}"" ""%1"""
+
 Root: HKCU; Subkey: "Software\Classes\.jsx\OpenWithProgids"; ValueType: string; ValueName: "{#ProgId}"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.tsx\OpenWithProgids"; ValueType: string; ValueName: "{#ProgId}"; ValueData: ""; Flags: uninsdeletevalue
 
@@ -52,9 +68,10 @@ Root: HKCU; Subkey: "Software\Classes\.tsx\OpenWithProgids"; ValueType: string; 
 #define I
 #sub AddVerbs
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#Exts[I]}\shell\OpenArtifact"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Open this artifact"; Tasks: contextmenu; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#Exts[I]}\shell\OpenArtifact"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\open-artifact.exe,0"; Tasks: contextmenu
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#Exts[I]}\shell\OpenArtifact"; ValueType: string; ValueName: "Icon"; ValueData: "{#Launcher},0"; Tasks: contextmenu
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#Exts[I]}\shell\OpenArtifact\command"; ValueType: string; ValueData: """{#Launcher}"" ""%1"""; Tasks: contextmenu
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#Exts[I]}\shell\ExportArtifact"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Export artifact as HTML"; Tasks: contextmenu; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#Exts[I]}\shell\ExportArtifact"; ValueType: string; ValueName: "Icon"; ValueData: "{#Launcher},0"; Tasks: contextmenu
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#Exts[I]}\shell\ExportArtifact\command"; ValueType: string; ValueData: """{#Launcher}"" --export ""%1"""; Tasks: contextmenu
 #endsub
 #for {I = 0; I < 2; I++} AddVerbs

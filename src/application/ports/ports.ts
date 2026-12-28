@@ -113,6 +113,13 @@ export interface HtmlExporter {
   exportToFile(input: ExportHtmlInput): Promise<Result<string, string>>;
 }
 
+export type ThemeMode = "system" | "light" | "dark";
+
+export interface SettingsStore {
+  getTheme(): Promise<ThemeMode>;
+  setTheme(theme: ThemeMode): Promise<void>;
+}
+
 export interface DoctorInspector {
   inspect(): Promise<DoctorReport>;
 }

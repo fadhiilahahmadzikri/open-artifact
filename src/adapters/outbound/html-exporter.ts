@@ -5,7 +5,6 @@ import type { HostRuntimeMeta } from "../../runtime/types";
 import type { AppConfig } from "../../shared/config/app-config";
 import { RUNTIME_MOUNT_ROOT_ID } from "../../shared/constants/artifact";
 import { APP_DISPLAY_NAME } from "../../shared/constants/cli";
-import { BRAND_LOGO_DATA_URI } from "../../shared/constants/logo";
 import { UI_MESSAGES } from "../../shared/constants/messages";
 import { CSP_EXPORT_STATIC_PREFIX } from "../../shared/constants/security";
 import { err, ok, type Result } from "../../shared/result";
@@ -52,6 +51,7 @@ export class SelfContainedHtmlExporter implements HtmlExporter {
       const meta: HostRuntimeMeta = {
         artifactId: input.artifact.id,
         fileName: input.artifact.fileName,
+        theme: "system",
         allowNetwork: false,
         allowEval: false,
         isExported: true,
@@ -70,13 +70,12 @@ export class SelfContainedHtmlExporter implements HtmlExporter {
 
       const html = [
         "<!doctype html>",
-        '<html lang="en" data-theme="system">',
+        '<html lang="en">',
         "<head>",
         '  <meta charset="utf-8">',
         '  <meta name="viewport" content="width=device-width, initial-scale=1">',
         `  <meta http-equiv="Content-Security-Policy" content="${escapeDoubleQuotedAttr(cspContent)}">`,
         `  <title>${escapeDoubleQuotedAttr(input.artifact.fileName).replaceAll("<", "&lt;")} - ${APP_DISPLAY_NAME}</title>`,
-        `  <link rel="icon" type="image/png" href="${BRAND_LOGO_DATA_URI}">`,
         combinedCss ? `  <style>${combinedCss.replaceAll("</style>", "<\\/style>")}</style>` : "",
         tailwindJs ? `  <script>${tailwindJs}</script>` : "",
         "</head>",

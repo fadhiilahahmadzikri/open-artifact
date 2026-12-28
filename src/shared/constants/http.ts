@@ -1,6 +1,7 @@
 export const LOOPBACK_HOST = "127.0.0.1";
 export const URL_SCHEME_HTTP = "http://";
 export const URL_SCHEME_HTTPS = "https://";
+export const SVG_XML_NAMESPACE = "http://www.w3.org/2000/svg";
 export const ARTIFACT_HOST_PREFIX = "a-";
 export const LOCALHOST_DOMAIN = "localhost";
 export const CONTROL_HOST_LABEL = "control";
