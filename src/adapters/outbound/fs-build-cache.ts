@@ -57,12 +57,14 @@ export class FsPackMetadataReader implements PackMetadataReader {
   }
 
   async readPackLockHash(): Promise<string> {
-    const lockText = existsSync(this.config.bunLockPath)
-      ? await Bun.file(this.config.bunLockPath).text()
-      : "";
-    const pkgText = existsSync(this.config.packageJsonPath)
-      ? await Bun.file(this.config.packageJsonPath).text()
-      : "";
-    return this.hasher.hash(`${pkgText}\n${lockText}`);
+    const readIfPresent = async (path: string): Promise<string> =>
+      existsSync(path) ? Bun.file(path).text() : "";
+    const [lockText, pkgText, runtimeText, compatCssText] = await Promise.all([
+      readIfPresent(this.config.bunLockPath),
+      readIfPresent(this.config.packageJsonPath),
+      readIfPresent(this.config.hostRuntimePath),
+      readIfPresent(this.config.compatCssPath),
+    ]);
+    return this.hasher.hash(`${pkgText}\n${lockText}\n${runtimeText}\n${compatCssText}`);
   }
 }

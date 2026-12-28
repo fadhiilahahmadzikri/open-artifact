@@ -79,6 +79,10 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#Exts[I]}\shell\Ex
 [UninstallRun]
 Filename: "{app}\open-artifact.exe"; Parameters: "daemon stop"; Flags: runhidden; RunOnceId: "StopDaemon"
 
+[InstallDelete]
+Type: filesandordirs; Name: "{localappdata}\{#AppName}\cache"
+Type: filesandordirs; Name: "{localappdata}\{#AppName}\packs\claude\stage"
+
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\{#AppName}"
 

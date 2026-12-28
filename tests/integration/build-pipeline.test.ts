@@ -162,4 +162,25 @@ describe("Stage isolation and fixture bundling", () => {
       await staging.cleanup(readRes.value.id);
     }
   });
+
+  test("invalidates pack metadata hash when host runtime changes", async () => {
+    const tempPackRoot = join(tempDataDir, "pack-hash-check");
+    const cfgA = createAppConfig({
+      appVersion: "1.0.0",
+      localAppDataDir: tempDataDir,
+      exePath: process.execPath,
+      packDirOverride: tempPackRoot,
+      dataDirOverride: tempDataDir,
+    });
+    await Bun.write(cfgA.packageJsonPath, '{"dependencies":{}}');
+    await Bun.write(cfgA.bunLockPath, "{}");
+    await Bun.write(cfgA.compatCssPath, "");
+    await Bun.write(cfgA.hostRuntimePath, "export function bootArtifact() { return 'v1'; }");
+    const readerA = new FsPackMetadataReader(cfgA, hasher);
+    const hashA = await readerA.readPackLockHash();
+
+    await Bun.write(cfgA.hostRuntimePath, "export function bootArtifact() { return 'v2'; }");
+    const hashB = await readerA.readPackLockHash();
+    expect(hashB).not.toBe(hashA);
+  });
 });
