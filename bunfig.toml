@@ -1,0 +1,7 @@
+# Development only. The compiled executable never loads this file.
+[install]
+exact = true
+minimumReleaseAge = 1209600 # 14 days, in seconds
+
+[test]
+root = "tests"

@@ -1,0 +1,24 @@
+{
+  "name": "open-artifact",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": "1.4.5"
+  },
+  "scripts": {
+    "dev": "bun run src/main.ts",
+    "test": "bun test",
+    "typecheck": "bun check",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "build": "bun run scripts/compile.ts",
+    "notices": "bun run scripts/generate-notices.ts",
+    "verify": "bun run typecheck && bun run lint && bun test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/bun": "1.4.5"
+  }
+}

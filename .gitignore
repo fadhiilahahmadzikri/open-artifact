@@ -1,0 +1,8 @@
+node_modules/
+dist/
+target/
+packs/claude/stage/
+packs/claude/host/
+THIRD_PARTY_NOTICES.txt
+*.log
+.env*

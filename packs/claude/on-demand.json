@@ -1,0 +1,10 @@
+{
+  "description": "Installed only after consent. Pinned versions.",
+  "packages": {
+    "@tensorflow/tfjs": "4.22.0",
+    "mammoth": "1.13.1",
+    "mathjs": "15.3.0",
+    "three": "0.128.0",
+    "tone": "15.5.80"
+  }
+}
