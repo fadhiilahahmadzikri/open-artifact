@@ -8,8 +8,9 @@ $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
 Remove-Item dist -Recurse -Force -ErrorAction SilentlyContinue
 
 bun install --frozen-lockfile
-bun run verify
+bun install --cwd=packs/claude --frozen-lockfile --ignore-scripts
 bun run build
+bun run verify
 
 cargo build --release --manifest-path native/launcher/Cargo.toml
 Copy-Item native/launcher/target/release/open-artifactw.exe dist/
