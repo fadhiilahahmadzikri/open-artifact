@@ -48,7 +48,8 @@ export function installAiShim(
       const target =
         typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
       const parsed = new URL(target, window.location.href);
-      if (parsed.origin !== window.location.origin) {
+      const isLocalUri = parsed.protocol === "data:" || parsed.protocol === "blob:";
+      if (!isLocalUri && parsed.origin !== window.location.origin) {
         throw new Error(
           `Network requests are blocked by default for local artifacts (${parsed.origin}). Enable "Allow network requests" in Permissions if you trust this file.`,
         );

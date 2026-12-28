@@ -6,6 +6,7 @@ import type { AppConfig } from "../../shared/config/app-config";
 import {
   STAGE_ARTIFACT_BASENAME,
   STAGE_ENTRY_FILE,
+  STAGE_PRELUDE_FILE,
   STAGE_USER_DIR_NAME,
 } from "../../shared/constants/artifact";
 import { err, ok, type Result } from "../../shared/result";
@@ -29,12 +30,31 @@ export class FsStagingArea implements StagingArea {
       const stagedArtifactPath = join(userDir, artifactFile);
       await Bun.write(stagedArtifactPath, artifact.source);
 
-      const entryPath = join(stageRoot, STAGE_ENTRY_FILE);
       const runtimeImport = resolve(this.hostRuntimePath).replaceAll("\\", "/");
+      const preludePath = join(stageRoot, STAGE_PRELUDE_FILE);
+      const preludeImport = `./${STAGE_PRELUDE_FILE.replace(/\.ts$/, "")}`;
+      const preludeSource = [
+        'import React from "react";',
+        'import * as ReactDOMLegacy from "react-dom";',
+        'import * as ReactDOMClient from "react-dom/client";',
+        `import { initHostRuntime } from ${JSON.stringify(runtimeImport)};`,
+        "const hostGlobals = globalThis as typeof globalThis & {",
+        "  React?: typeof React;",
+        "  ReactDOM?: Record<string, unknown>;",
+        "};",
+        "hostGlobals.React = React;",
+        "hostGlobals.ReactDOM = { ...ReactDOMLegacy, ...ReactDOMClient };",
+        "initHostRuntime();",
+        "",
+      ].join("\n");
+      await Bun.write(preludePath, preludeSource);
+
+      const entryPath = join(stageRoot, STAGE_ENTRY_FILE);
       const artifactImport = `./${STAGE_USER_DIR_NAME}/${artifactFile}`;
       const entrySource = [
         'import { createElement, Component } from "react";',
         'import { createRoot } from "react-dom/client";',
+        `import ${JSON.stringify(preludeImport)};`,
         `import { bootArtifact } from ${JSON.stringify(runtimeImport)};`,
         `import * as ArtifactModule from ${JSON.stringify(artifactImport)};`,
         "bootArtifact(ArtifactModule, { createElement, Component, createRoot });",

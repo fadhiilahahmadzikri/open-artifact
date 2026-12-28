@@ -87,7 +87,17 @@ function createErrorBoundaryClass(
   };
 }
 
-export function bootArtifact(moduleExports: Record<string, unknown>, react: ReactRuntime): void {
+export interface HostRuntimeState {
+  readonly meta: HostRuntimeMeta;
+  readonly chrome: HostChromeController;
+  readonly hasRuntimeError: () => boolean;
+  readonly markRuntimeError: () => void;
+}
+
+let activeRuntime: HostRuntimeState | null = null;
+
+export function initHostRuntime(): HostRuntimeState {
+  if (activeRuntime) return activeRuntime;
   const meta = readHostMeta();
   const chrome = createHostChrome(meta);
   let sawError = false;
@@ -103,6 +113,21 @@ export function bootArtifact(moduleExports: Record<string, unknown>, react: Reac
   attachGlobalErrorHandlers(chrome, meta, () => {
     sawError = true;
   });
+
+  activeRuntime = {
+    meta,
+    chrome,
+    hasRuntimeError: () => sawError,
+    markRuntimeError: () => {
+      sawError = true;
+    },
+  };
+  return activeRuntime;
+}
+
+export function bootArtifact(moduleExports: Record<string, unknown>, react: ReactRuntime): void {
+  const runtime = initHostRuntime();
+  const { meta, chrome } = runtime;
 
   installArtifactFavicon(moduleExports, meta.allowNetwork);
 
@@ -121,7 +146,7 @@ export function bootArtifact(moduleExports: Record<string, unknown>, react: Reac
 
   if (resolution.kind === "self-mount") {
     window.setTimeout(() => {
-      if (!sawError && rootElement.childNodes.length === 0) {
+      if (!runtime.hasRuntimeError() && rootElement.childNodes.length === 0) {
         chrome.showNotice(meta.emptyRenderHint);
       }
     }, 150);
@@ -129,7 +154,7 @@ export function bootArtifact(moduleExports: Record<string, unknown>, react: Reac
   }
 
   const ErrorBoundary = createErrorBoundaryClass(react, (error, componentStack) => {
-    sawError = true;
+    runtime.markRuntimeError();
     const isAi = error instanceof LocalAiUnavailableError;
     chrome.showError({
       title: isAi ? meta.localAiUnavailableMessage : UI_MESSAGES.RUNTIME_ERROR_TITLE,

@@ -93,7 +93,10 @@ describe("PreviewServer security isolation", () => {
     const csp = res.headers.get("content-security-policy") ?? "";
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain("script-src 'self'");
+    expect(csp).toContain("worker-src 'self' blob:");
+    expect(csp).toContain("connect-src 'self' blob: data:");
     expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toContain("https:");
     expect(csp).not.toContain("'unsafe-eval'");
     expect(res.headers.get("access-control-allow-origin")).toBeNull();
   });

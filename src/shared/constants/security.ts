@@ -11,11 +11,12 @@ export const BUN_ADD_FLAGS = {
 export const CSP_BASE_DIRECTIVES = [
   "default-src 'none'",
   "script-src 'self'",
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "media-src 'self' blob:",
-  "connect-src 'self'",
+  "connect-src 'self' blob: data:",
   "frame-ancestors 'none'",
   "base-uri 'none'",
   "form-action 'none'",

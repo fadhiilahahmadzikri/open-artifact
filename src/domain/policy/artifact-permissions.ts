@@ -21,7 +21,7 @@ export function buildArtifactCsp(permissions: ArtifactPermissions): string {
       "img-src": "img-src 'self' https: http: data: blob:",
       "font-src": "font-src 'self' https: http: data:",
       "media-src": "media-src 'self' https: http: blob:",
-      "connect-src": "connect-src 'self' https: http:",
+      "connect-src": "connect-src 'self' https: http: blob: data:",
     };
     for (let i = 0; i < directives.length; i++) {
       const prefix = directives[i]?.split(" ")[0];

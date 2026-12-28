@@ -183,4 +183,44 @@ describe("Stage isolation and fixture bundling", () => {
     const hashB = await readerA.readPackLockHash();
     expect(hashB).not.toBe(hashA);
   });
+
+  test("bundles artifacts referencing global React without explicit import and evaluates prelude first", async () => {
+    const filePath = join(sourceTempDir, "ambient-react.tsx");
+    await Bun.write(
+      filePath,
+      [
+        "const { useState } = React;",
+        "export default function AmbientCounter() {",
+        "  const [count] = useState(42);",
+        "  return <span>{count}</span>;",
+        "}",
+      ].join("\n"),
+    );
+
+    const readRes = await reader.read(filePath);
+    expect(readRes.ok).toBe(true);
+    if (!readRes.ok) return;
+
+    const staged = await staging.stage(readRes.value);
+    expect(staged.ok).toBe(true);
+    if (!staged.ok) return;
+
+    try {
+      const entryText = await Bun.file(staged.value.entryPath).text();
+      expect(entryText).toContain('import "./_oa_prelude";');
+      const preludeIdx = entryText.indexOf('import "./_oa_prelude";');
+      const artifactIdx = entryText.indexOf("import * as ArtifactModule");
+      expect(preludeIdx).toBeGreaterThan(-1);
+      expect(artifactIdx).toBeGreaterThan(preludeIdx);
+
+      const bundled = await bundler.bundle(staged.value);
+      expect(bundled.ok).toBe(true);
+      if (bundled.ok) {
+        expect(bundled.value.js).toContain("open-artifact-chrome");
+        expect(bundled.value.js.length).toBeGreaterThan(1000);
+      }
+    } finally {
+      await staging.cleanup(readRes.value.id);
+    }
+  });
 });

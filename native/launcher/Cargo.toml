@@ -1,6 +1,6 @@
 [package]
 name = "open-artifactw"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2024"
 
 # No dependencies: the standard library is enough.

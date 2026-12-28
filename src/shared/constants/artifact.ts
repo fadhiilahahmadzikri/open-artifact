@@ -5,6 +5,7 @@ export const UTF8_BOM = "\uFEFF";
 export const STAGE_DIR_NAME = "stage";
 export const STAGE_USER_DIR_NAME = "user";
 export const STAGE_ENTRY_FILE = "main.tsx";
+export const STAGE_PRELUDE_FILE = "_oa_prelude.ts";
 export const STAGE_ARTIFACT_BASENAME = "artifact";
 export const DEFAULT_EXPORT_EXTENSION = ".html";
 export const RUNTIME_MOUNT_ROOT_ID = "root";
